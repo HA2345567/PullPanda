@@ -166,6 +166,10 @@ ngrok http 3000
 
 Open [http://localhost:3000](http://localhost:3000) to sign in and connect your GitHub App, and [http://localhost:8288](http://localhost:8288) to inspect Inngest runs.
 
+### Measuring a Test Review
+
+For a test PR, record the time it is opened or updated and the time PullPanda posts its review. Subtract these timestamps to measure review latency. Record model provider usage and cost separately; the dashboard does not currently report per-PR model cost. To estimate comment quality, manually label each posted comment as actionable or not actionable, then divide actionable comments by all labeled comments. Include the number of test PRs in any reported results.
+
 ---
 
 ## GitHub App Configuration
