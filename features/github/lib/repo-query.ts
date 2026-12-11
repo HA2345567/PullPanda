@@ -1,4 +1,8 @@
 import { DashboardRepo } from "@/features/dashboard/lib/type";
+import {
+    REPO_SYNC_POLL_INTERVAL_MS,
+    REPO_SYNC_STALE_AFTER_MS,
+} from "@/features/repo-sync/types";
 import { infiniteQueryOptions } from "@tanstack/react-query";
 
 type GithubReposPage = {
@@ -31,6 +35,26 @@ export const githubReposInfiniteQuery = infiniteQueryOptions({
         if (lastPage.hasMore) {
             return lastPage.page + 1
         }
+    },
+    refetchInterval: (query) => {
+        const hasFreshSync = query.state.data?.pages.some((page) =>
+            page.repos.some((repo) => {
+                const staleAfterMs = repo.syncStatus
+                    ? REPO_SYNC_STALE_AFTER_MS[repo.syncStatus]
+                    : undefined;
+                const updatedAtMs = repo.syncStatusUpdatedAt
+                    ? Date.parse(repo.syncStatusUpdatedAt)
+                    : Number.NaN;
+
+                return (
+                    staleAfterMs !== undefined &&
+                    Number.isFinite(updatedAtMs) &&
+                    Date.now() - updatedAtMs < staleAfterMs
+                );
+            })
+        );
+
+        return hasFreshSync ? REPO_SYNC_POLL_INTERVAL_MS : false;
     },
     staleTime: REPOS_STALE_TIME
 })

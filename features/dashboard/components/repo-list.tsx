@@ -217,6 +217,7 @@ function RepoRow({ repo }: { repo: DashboardRepo }) {
             repoFullName={repo.fullName}
             branch={repo.defaultBranch}
             syncStatus={repo.syncStatus ?? null}
+            syncStatusUpdatedAt={repo.syncStatusUpdatedAt ?? null}
           />
         </TableCell>
       </TableRow>
