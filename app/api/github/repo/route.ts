@@ -32,7 +32,8 @@ export async function GET(request: Request){
 
     const repos = data.repos.map((repo) => ({
         ...repo,
-        syncStatus: syncStatus[repo.fullName] ?? null
+        syncStatus: syncStatus[repo.fullName]?.status ?? null,
+        syncStatusUpdatedAt: syncStatus[repo.fullName]?.updatedAt ?? null,
     }))
 
     return NextResponse.json({...data, repos});

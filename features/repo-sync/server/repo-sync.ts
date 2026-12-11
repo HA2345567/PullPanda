@@ -139,13 +139,16 @@ export function buildRepoNamespace(repoFullName: string) {
   export async function getRepoSyncStatuses(repoFullNames: string[]) {
     const syncs = await prisma.repoSync.findMany({
       where: { repoFullName: { in: repoFullNames } },
-      select: { repoFullName: true, status: true },
+      select: { repoFullName: true, status: true, updatedAt: true },
     });
   
-    const statusByRepo: Record<string, string> = {};
+    const statusByRepo: Record<string, { status: string; updatedAt: string }> = {};
   
     for (const sync of syncs) {
-      statusByRepo[sync.repoFullName] = sync.status;
+      statusByRepo[sync.repoFullName] = {
+        status: sync.status,
+        updatedAt: sync.updatedAt.toISOString(),
+      };
     }
   
     return statusByRepo;
@@ -162,8 +165,20 @@ export function buildRepoNamespace(repoFullName: string) {
       update: { installationId, branch, status: "pending" },
     });
   
-    await inngest.send({
-      name: "repo/sync.requested",
-      data: { repoSyncId: repoSync.id },
-    });
+    try {
+      await inngest.send({
+        name: "repo/sync.requested",
+        data: { repoSyncId: repoSync.id },
+      });
+    } catch (error) {
+      await prisma.repoSync.updateMany({
+        where: {
+          id: repoSync.id,
+          status: "pending",
+          updatedAt: repoSync.updatedAt,
+        },
+        data: { status: "failed" },
+      });
+      throw error;
+    }
   }

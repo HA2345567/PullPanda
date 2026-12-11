@@ -16,6 +16,7 @@ export type DashboardRepo={
     language:string | null;
     stars: number;
     syncStatus?: RepoSyncStatus | null;
+    syncStatusUpdatedAt?: string | null;
 };
 
 export type GithubInstallationStatus = {

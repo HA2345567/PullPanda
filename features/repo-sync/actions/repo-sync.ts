@@ -24,5 +24,13 @@ export async function syncRepotoCodebase(repoFullName:string, branch: string){
         return redirect(DASHBOARD_ROUTES.github);
     }
 
-    await triggerRepoSync(installationId, repoFullName, branch);
+    try {
+        await triggerRepoSync(installationId, repoFullName, branch);
+        return { success: true as const };
+    } catch {
+        return {
+            success: false as const,
+            message: "Could not start the repository sync. Try again.",
+        };
+    }
 }
